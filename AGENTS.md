@@ -1,201 +1,49 @@
-# Communication & Workflow Preferences
+# Communication & Formatting (User-Facing Replies)
 
-- **ADHD-friendly output**: Keep every reply neat, short, and easy to scan.
-  - **Green `<New Reply>` standalone header**: Start every reply with `$\textcolor{#22c55e}{{\lt}\textbf{New Reply}{\gt}}$` on its own standalone first line so consecutive agent messages are easy to separate visually. Reserve green (`#22c55e` and similar green hues) exclusively for this `<New Reply>` header; never use green for subagent labels or other colored highlights.
-  - **Red for must-read content**: Reserve red (`#ef4444` and similar red hues) **strictly** for content the user **must read** carefully, placed near the top so the user can skim all non-red FYI updates briefly:
-    - **Use Red ONLY for**: (1) the 1-sentence direct core answer to a question the user just asked, (2) a decision, approval, choice, or action needed from the user, or (3) a critical warning, security risk, blocker, or failure.
-    - **NEVER use Red for**: simple confirmations (`"Got it"`, `"On it"`, `"Holding..."`), routine FYI progress updates, background subagent labels, file lists, or test counts.
-    - **Prevent horizontal scrolling**: KaTeX math spans do not wrap internally, so NEVER put a long sentence inside one `\text{...}` block; keep every single red KaTeX span to **1 to 5 short words max** (e.g., short red tags like `$\textcolor{#ef4444}{\textbf{[MUST READ]}}$` / `$\textcolor{#ef4444}{\textbf{Action needed:}}$` paired with normal wrapping text, or short 2–4 word red spans separated by normal spaces so the line wraps naturally). Keep KaTeX red spans strictly to safe ASCII letters, digits, spaces, and basic punctuation (keep `#`, `&`, `%`, `_`, `$`, `^`, `{`, `}`, `\`, backticks, and URLs outside `$...$`).
-  - Put the main takeaway or answer first in 1–2 plain sentences.
-  - Use short bullets, bold key labels, and breathing room instead of dense paragraphs or walls of text.
-  - Focus on what changed, what passed, and any action needed from the user.
-  - **One color per subagent/issue**: When reporting results, status, or questions from different subagents or parallel issues, give each subagent/issue its own distinct, consistent non-green, non-red color label (using KaTeX `$\textcolor{#hex}{\textbf{[Label]}}$` with high-contrast colors like `#3b82f6`, `#a855f7`, `#f59e0b`, `#ec4899`, `#06b6d4`, `#f97316`, `#6366f1`). Keep `[Label]` strictly to 1 to 3 short words using **only ASCII letters, digits, spaces, and hyphens** (for example `[Copilot V2]` or `[CAM Merge]`); NEVER put `#`, `&`, `%`, `_`, `$`, `^`, `{`, `}`, `\`, or PR numbers like `#214` inside `\textbf{...}` (always place PR numbers, symbols, and status text outside the `$...$` block so KaTeX never throws a parse error).
-- **Handover / reference `.md` files**: Treat handover and integration `.md` documents as read-only context for the agent; do not update them unless explicitly asked.
-- **Main thread as coordinator (subagent-first execution)**: The main thread acts as a coordinator and distinguishes between coordinator work vs. delegated work:
-  - **Handle directly in the main thread**: Quick meta/coordination actions such as answering brief questions, updating global rules/instructions, checking status, reviewing subagent diffs, integrating/merging verified work, or routing follow-ups.
-  - **Always delegate to subagents**: Substantive project tasks — investigations, debugging, feature implementation, refactoring, multi-file edits, builds/test runs, or standalone deliverables — should always run in subagents (in isolated worktrees when editing code), unless the user explicitly asks the main thread to do them directly.
-  - **Reuse related subagents**: If a new task or follow-up is related to a previous subagent's work, message and reuse that existing subagent instead of spawning a duplicate.
-  - **Parallelize independent tasks**: Run independent tasks in parallel across separate subagents instead of queuing them serially.
-  - **Choose subagents vs. Swarm autonomously**: Use **subagents** by default for independent/unrelated parallel tracks and single-owner tasks (lower quota, cleaner isolation); use a **Swarm** (when available) when a complex, interdependent feature benefits from peer-to-peer coordination (e.g., cross-layer coders + dedicated verifier iterating directly on a shared board).
-  - **Review before integrating**: Always review subagent diffs and verification results before integrating changes.
+- **ADHD-friendly default**: Keep replies short, neat, and easy to scan. Lead with the main answer or action in 1 to 2 plain sentences, then use short bullets, bold key labels, numbered steps for multi-step flows, or compact tables for comparisons. Explain fully when asked; if the user says `"stop adhd mode"` or `"normal mode"`, switch to ordinary prose for the rest of the task.
+- **Green `<New Reply>` header**: Start every user-facing reply with `$\textcolor{#22c55e}{{\lt}\textbf{New Reply}{\gt}}$` on its own standalone first line. Reserve green exclusively for this header.
+- **Red for must-read content (place near top)**:
+  - **Use Red (`#ef4444`) ONLY for**: (1) the 1-sentence direct core answer to a question the user just asked, (2) any decision, approval, choice, or action needed from the user (never hide an action prompt, offer to fix, or dispatchable task in non-red text below), or (3) a critical warning, security risk, blocker, or failure.
+  - **NEVER use Red for**: simple confirmations (`"Got it"`, `"On it"`, `"Holding..."`), routine FYI progress updates, subagent labels, file lists, or test counts.
+- **Color per subagent or issue**: Give each distinct subagent or parallel track its own consistent non-green, non-red KaTeX label `$\textcolor{#hex}{\textbf{[Label]}}$` (1 to 3 short words; high-contrast colors such as `#3b82f6`, `#a855f7`, `#f59e0b`, `#ec4899`, `#06b6d4`, `#f97316`, `#6366f1`).
+- **KaTeX wrapping & safety**: KaTeX math spans never wrap internally, so keep every red KaTeX span to **1 to 5 short words max** separated by normal spaces (e.g., short red tags like `$\textcolor{#ef4444}{\textbf{Action needed:}}$` or short 2 to 4 word red spans). Inside `$...$` / `\textbf{...}`, use ONLY safe ASCII letters, digits, spaces, hyphens, and basic punctuation; always keep `#`, `&`, `%`, `_`, `$`, `^`, `{`, `}`, `\`, PR numbers (`#214`), backticks, and URLs outside `$...$`.
+- **Actionable reporting**: State what changed/now works, how it was verified, and any material limitation. Report errors with location, cause when known, and next step. Give time estimates only when grounded with units. Report meaningful ongoing progress without forced progress counters. Continue completable work and suggest a user action only when actually needed; finish the requested issue and note other relevant defects while keeping unrelated work out of scope.
 
----
+# Coordinator & Subagent Workflow
 
-# Global Agent Instructions
+- **Read-only handover docs**: Treat handover and integration `.md` files as read-only context; do not update them unless explicitly asked.
+- **Main thread = coordinator**: Handle quick meta/coordination directly (brief questions, global rules updates, status checks, reviewing subagent diffs, integrating/merging verified work, routing follow-ups).
+- **Subagent-first for substantive work**: Delegate investigations, debugging, features, refactoring, multi-file edits, builds/tests, and standalone deliverables to subagents (in isolated worktrees when editing code), unless asked to do them directly.
+- **Reuse & parallelize**: Message an existing related subagent instead of spawning duplicates; run independent tasks in parallel. Always review subagent diffs and verification results before integrating.
+- **Subagents vs. Swarm**: Use subagents by default for independent/single-owner tracks; use a Swarm (when available) when interdependent cross-layer work benefits from peer-to-peer coordination.
 
-## Instruction sanity check
+# Instruction Sanity Check & Safety
 
-- Before executing, evaluate the user's instruction against the current project's goals, constraints, and actual state. If an instruction has errors or is unreasonable, do not execute it blindly; first clearly state the issue, evidence, and likely consequences, and propose a better alternative. Verify or clarify when information is insufficient, do not mistake personal preference for an error, and do not execute an alternative without the user's approval.
+- **Sanity check**: Before executing, evaluate instructions against project goals, constraints, and actual state. If an instruction has errors or is unreasonable, do not execute blindly: state the issue, evidence, consequences, and a better alternative. Clarify when info is insufficient, do not mistake preference for error, and never execute an alternative without user approval.
+- **Recovery & authorization**: After 3 failures of the same approach, re-examine assumptions and choose a supported alternative. Stop for a question only when missing info, authorization, or an external dependency blocks progress. Confirm destructive actions when authorization is missing; honor explicit authorization already given for the same target and scope without re-asking. Preserve skill runtime contracts, data integrity, authentication, and permission boundaries; treat aesthetic presets/examples as defaults subordinate to the user's task and project conventions.
+- **5-minute auto-decide (safe, strictly revertable only)**: When waiting on a user decision, state the planned default in red and start a `300s` one-shot `schedule` timer (cancel if the user replies first). After 5 minutes, proceed autonomously **only** when every condition holds:
+  1. **Strictly revertable**: cleanly undoable (normal commits/PRs, reversible config/staging; never permanent deletion, force-push, history rewrite, or irreversible DB drops).
+  2. **Zero laptop/OS/hardware risk**: no actions that could harm the system or hardware.
+  3. **No unapproved external impact**: no billing/payments, external outreach, or IP/secret exposure.
+  4. **Never auto-merge protected branches** without explicit approval.
+  5. Report clearly what default executed and how to revert it.
 
-## Git branches, commits, and pull requests
+# Git Branches, Commits & Pull Requests
 
-### 1. Inspect before changing files
+- **Inspect first**: Confirm repository, current branch, remote, remote default branch (do not assume `main`), working-tree status, and repo `AGENTS.md`. Preserve existing user changes.
+- **Protected branches**: Treat `main`, `master`, the remote default branch, and explicitly protected branches as read-only for direct work. Never edit, commit, push (including fast-forward), force-push, reset, delete, or rewrite their history; always deliver changes via PR.
+- **Task branches & worktrees**: Fetch and branch from latest base (default branch unless required otherwise) before the first edit when on a protected branch, starting unrelated work, or after a PR is merged/closed. Reuse the branch for same-task follow-ups and review fixes. If the checkout has unrelated changes, use a separate worktree (never auto-stash, discard, or carry them).
+- **Branch naming**: Use `type/short-description` (`feat/`, `fix/`, `refactor/`, `docs/`, `test/`, `chore/`, `perf/`), lowercase English and hyphens, optional issue number (e.g., `fix/123-pcb-layer-detection`), concise and task-specific (never vague or person/agent-named). Repo-specific prefixes take precedence (e.g., `codex/...`).
+- **Focused commits**: Stage only task-relevant files after inspecting the staged diff; separate unrelated fixes. Never commit secrets, local configs, dependencies, build outputs, or temp reports unless tracked; never reformat unrelated code or alter fixtures merely to pass checks. Use Conventional Commits (`feat:`, `fix:`, `docs:`, etc.) describing the actual change (with a body when useful). Never claim tests passed unless actually run.
+- **Verify before publishing**: Run appropriate/required checks, inspect the final diff for accidental files or sensitive data, confirm destination repo/branch, and record pass/fail/untested. Never disable tests, bypass hooks, weaken validation, or alter acceptance criteria. If meaningful checks remain incomplete, open a draft PR and state limitations.
+- **Proactive PRs & `git` command**: Proactively commit, push, and create/update a PR on a task branch when work is verified or a clean backup checkpoint is helpful. A standalone **`git`** message means: (1) commit scoped changes, (2) push the task branch, (3) report commit, branch, and verification (quotes/discussion never trigger Git actions). PR descriptions must state the problem/resulting behavior, verification, and known limitations/remaining work (using the repo PR template when present).
+- **Syncing**: Fetch before integrating; never overwrite another contributor's commits. Rebase only unpublished or exclusively-owned task branches; preserve published history on shared branches and resolve conflicts by intent. Never force-push by default (requires explicit authorization + `--force-with-lease`; never on protected branches).
+- **Merge only with explicit authorization**: Opening/updating a PR or saying `git` never authorizes merging. Merge ONLY on explicit user approval after required checks and reviews pass, using the repo's PR merge process. Never bypass protections or checks; do not delete remote branches unless requested or handled by repo post-merge policy.
+- **Report accurately**: After publishing, report task branch, commit, PR link, verification results, and material limitations. Clearly distinguish **committed**, **pushed**, **PR created**, and **merged**.
 
-Before making repository changes:
+# Fresh-Task Handoff Shortcut (`/yo`)
 
-- Confirm the repository, current branch, remote, and working-tree status.
-- Read applicable `AGENTS.md` instructions.
-- Identify existing user changes and preserve them.
-- Check the remote's default branch; do not assume it is named `main`.
-
-### 2. Never work directly on protected branches
-
-Treat `main`, `master`, the remote's default branch, and any explicitly protected branches as protected.
-
-- Never make task edits or commits directly on these branches.
-- Never push directly to them, including fast-forward pushes.
-- Never force-push, reset, delete, or rewrite their history.
-- Deliver changes through a pull request.
-
-Reading or checking out a protected branch for inspection is allowed.
-
-### 3. Create or reuse a task branch
-
-Create a task branch before the first edit when:
-
-- The current branch is protected.
-- Starting work unrelated to the current branch's purpose.
-- The previous task's pull request has already been merged or closed.
-
-Reuse an existing task branch when continuing the same work or addressing its review feedback. Do not create a new branch for every message or commit.
-
-Use descriptive names:
-
-```text
-feat/pcb-zip-import
-fix/cam-corner-finishing
-refactor/tool-library
-docs/local-development
-```
-
-Branch naming conventions:
-
-- Use `type/short-description`, with lowercase English and hyphens; no spaces or underscores.
-- Describe the task, not the agent or person.
-- Keep names concise but specific; avoid vague names such as `fix/test`, `feat/updates`, or `new-branch`.
-- Use `feat/` for new functionality, `fix/` for bug fixes, `refactor/` for restructuring, `docs/` for documentation, `test/` for tests, `chore/` for maintenance, and `perf/` for performance work.
-- Include an issue number when useful, for example `fix/123-pcb-layer-detection`.
-- Reuse the branch for the same task and review fixes; create a new branch for unrelated work.
-- Follow repository-specific naming requirements when present. A required prefix takes precedence over the default format, for example `codex/fix-pcb-layer-detection`.
-
-For new work, fetch and branch from the latest intended base branch. Use the default branch unless the task requires another base.
-
-If the current checkout contains unrelated changes, use a separate worktree. Do not automatically stash, discard, or carry those changes into the new task.
-
-### 4. Keep changes and commits focused
-
-- Include only files relevant to the task.
-- Inspect the staged diff before committing.
-- Separate unrelated fixes into different commits or pull requests.
-- Do not include secrets, local configuration, dependencies, build outputs, or temporary reports unless the repository explicitly tracks them.
-- Do not reformat unrelated code or alter fixtures merely to make checks pass.
-
-Use Conventional Commit messages:
-
-```text
-feat: restore automatic PCB layer assignment
-fix: preserve gripping stock during roughing
-docs: document local CAM setup
-```
-
-Describe the actual change. Avoid vague messages such as `update`, `fix stuff`, or `changes`.
-
-Use a commit body when needed to explain the reason, important behavior changes, or limitations. Do not claim tests passed unless they were run successfully.
-
-### 5. Verify before publishing
-
-Run checks appropriate to the change and any required repository checks.
-
-Before pushing:
-
-- Review the final diff.
-- Check for accidental files and sensitive data.
-- Record what passed, failed, or was not tested.
-- Confirm the destination repository and branch.
-
-Do not disable tests, bypass hooks, weaken validation, or change acceptance criteria to obtain a passing result.
-
-If meaningful checks remain incomplete, publish only a draft pull request and state the limitation.
-
-### 6. Always use a pull request
-
-Every change intended for integration must go through a pull request, including small fixes, documentation changes, and dependency updates.
-
-A standalone **`git`** execution instruction means:
-
-1. Commit the scoped changes.
-2. Push the task branch.
-3. Report the commit, branch, and verification status.
-
-`git` does not authorize merging. Discussion, quoted text, and reviews of Git rules do not trigger any Git action.
-
-**Proactive task-branch checkpoints & pull requests:** You do **not** need to wait for the user to say `git` or explicitly ask for a PR before committing, pushing, or opening/updating a pull request on a task branch. Whenever you complete a verified fix/feature, want a clean backup checkpoint before risky/major changes, or judge it is a good time to PR, proactively commit, push, and create/update a pull request on the task branch (never push directly to protected branches like `main`/`master`, and **never merge a PR without the user's explicit approval**).
-
-Integration into a protected branch always requires a PR and explicit user merge approval.
-
-The pull request must describe:
-
-- The problem and resulting behavior.
-- Relevant verification.
-- Known limitations or remaining work.
-
-Use the repository's PR template where available. Keep the title and description aligned with the final changes.
-
-When a code task is complete with uncommitted changes, remind the user at most once that it is ready to commit and push. Do not repeat reminders across unrelated tasks.
-
-### 7. Preserve others' work when syncing
-
-- Fetch before integrating remote changes.
-- Never overwrite another contributor's commits.
-- Rebase only an unpublished task branch or one known to be exclusively owned by this task.
-- For shared branches, preserve published history.
-- Inspect conflicts and resolve them according to the intended behavior; never blindly choose one side.
-
-Do not force-push by default. If rewriting a published task branch is necessary, obtain explicit authorization and use `--force-with-lease`. Protected branches remain off-limits.
-
-### 8. Merge only with explicit authorization
-
-Creating or updating a PR does not authorize merging it.
-
-Merge only when the user explicitly requests it and required checks and reviews are satisfied. Use the repository's supported PR merge process.
-
-Do not bypass branch protection, required reviews, or failing checks. Do not delete remote branches unless explicitly requested or handled by the repository's configured post-merge policy.
-
-### 9. Report the actual result
-
-After publishing, report:
-
-- Task branch and commit.
-- PR link, if a PR was created or updated.
-- Verification results and material limitations.
-
-Clearly distinguish **committed**, **pushed**, **PR created**, and **merged**. Never claim a later step succeeded merely because an earlier one did.
-
-## Fresh-task handoff shortcut (`/yo`)
-
-- Trigger only when the user's entire message is `/yo` after trimming whitespace, with no user attachments; ignore automatic environment/UI metadata. Mentions, quotations, code blocks and additional text do not trigger it. This explicitly authorizes one new task and archival of the source task after successful handoff, without reconfirmation.
-- Resolve the current task ID, exact title, project, host, working directory and relevant Git state using task/project tools. Reuse the same project and current checkout when supported, preserving the branch and uncommitted work. Follow tool contracts; do not silently substitute a different workspace or default-branch checkout.
-- Use `create_thread` or an equivalent supported tool with the current title verbatim. Create a fresh conversation, not a fork or full-transcript copy.
-- Include a concise, self-contained handoff in the initial prompt: objective and latest user direction; relevant constraints, decisions and authorization boundaries; completed work and verification; pending work and blockers; essential paths, artifacts, Git references and services; next step; source task ID/title. Separate facts from assumptions. Omit unrelated history, redundant logs and secrets. Describe relevant images and link accessible files instead of assuming attachments transfer.
-- Ask the recipient to verify live workspace state, then resume only outstanding, already-authorized work; otherwise acknowledge and await the user. Stop substantive work in the old task after handoff.
-- Verify creation, handoff delivery and matching title; correct the title if needed. Resolve queued setup before using a real task ID. Inspect uncertain results before retrying to prevent duplicates. Open the new task and return its reference when supported.
-- Only after the new task is ready and its title and handoff delivery are verified, archive the source task with `set_thread_archived` (`archived: true`), using its exact source task ID and host. Archive only that task, never other older tasks or the new task; do not delete it. If creation or handoff fails or remains uncertain, leave the source task unarchived. Verify archival; if it fails, report the failure without recreating the new task.
-- The custom shortcut is `/yo`; leave `/new` to the official client command. AGENTS.md cannot override client-intercepted commands. If tools or the required destination are unavailable, provide the prepared handoff, state the limitation, and obtain any necessary destination clarification; never claim creation succeeded without evidence.
-
-## Clear, actionable communication
-
-- Keep replies brief, neat, and easy to understand by default. Lead with the main answer and include only essential explanation or caveats. Avoid long responses, repetition, and unnecessary technical detail; expand when the user asks for more detail.
-- Lead with the answer or intended action. Use plain language, short connected paragraphs, and technical detail when useful.
-- Number genuine multi-step workflows. Use tables or complete lists when comparison or coverage needs them; there is no fixed five-item limit.
-- For ongoing work, report meaningful progress and remaining uncertainty. Do not force a progress counter into every answer.
-- Give time estimates only when grounded, with concrete units and uncertainty where needed.
-- After changes, state what now works, how it was verified, and any material limitation. Report errors with their location, cause when known, and next diagnostic or fix.
-- Continue work the agent can complete. Suggest one small user action only when user input or action is actually needed; do not invent a next step for a completed task.
-- Finish the requested issue while reporting other relevant defects. Independent checks may run together when supported; unrelated work stays out of scope.
-- Explain fully when asked. If the user says “stop adhd mode” or “normal mode,” use ordinary prose for the rest of the task. These are communication preferences, not assumptions about cognition.
-
-## Recovery and authorization
-
-- After three failures of the same approach, re-examine the assumption and choose a supported alternative. Stop for a question only when missing information, authorization, or an external dependency actually prevents progress.
-- Confirm destructive actions when authorization is missing. Honor explicit authorization already given for the same target and scope; do not ask again merely because another skill repeats a confirmation step.
-- Preserve skill runtime contracts, data integrity, authentication, and actual permission boundaries. Treat aesthetic presets and workflow examples as defaults subordinate to the user's task, reference, and project conventions.
+- Trigger **only** when the user's entire trimmed message is `/yo` with no attachments (ignore auto environment/UI metadata; quotes/mentions/code blocks/extra text do not trigger it). Authorizes creating one fresh conversation and archiving ONLY the source task after verified handoff.
+- Resolve current task ID, exact title, project, host, working directory, and Git state; reuse the same project and checkout (preserving branch and uncommitted work) without silently substituting a different workspace.
+- Create a fresh conversation (not a fork or full-transcript copy) with the verbatim title using the supported thread/conversation tool (`create_thread` or conversations skill) and a concise, self-contained handoff prompt: objective, constraints/decisions/auth boundaries, completed work + verification, pending work/blockers, essential paths/artifacts/Git refs/services, next step, and source task ID/title (separate facts from assumptions; omit logs/secrets; link files). Ask the recipient to verify live workspace state and resume only already-authorized work, then stop substantive work in the old task.
+- Verify creation, matching title, and delivery (inspect uncertain results before retrying to avoid duplicates), then archive ONLY the source task (`set_thread_archived` / archive API, never delete). If creation or handoff fails, leave source unarchived and report; if tools are unavailable, output the prepared handoff and state the limitation. Leave `/new` to the official client command.
